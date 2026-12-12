@@ -522,10 +522,13 @@ function finishRecording(){
   $('doneInfo').textContent = `${lastName} · ${(lastBlob.size/1048576).toFixed(1)} MB` +
     (ext === 'webm' ? ' (formato WEBM: o YouTube aceita; alguns editores pedem MP4)' : '');
   hideSheets(); $('done').classList.remove('hidden');
-  saveFile(); // salva automaticamente em Downloads
+  saved = false; $('btnSave').textContent = '💾 Salvar no celular'; $('btnAgain').textContent = '🗑 Excluir este vídeo';
 }
+let saved = false;
 function saveFile(){
   if (!lastBlob) return;
+  saved = true;
+  $('btnSave').textContent = '✔ Salvo em Downloads'; $('btnAgain').textContent = '🔁 Gravar outro';
   const a = document.createElement('a'); a.href = URL.createObjectURL(lastBlob); a.download = lastName;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -539,7 +542,12 @@ $('btnShare').onclick = async () => {
     try { await navigator.share({files:[f], title: lastName}); } catch(e){}
   } else toast('Compartilhar não funciona aqui. O vídeo está na pasta Downloads.');
 };
-$('btnAgain').onclick = () => { $('done').classList.add('hidden'); curWord = 0; target = offset = 0; markRead(); };
+$('btnAgain').onclick = () => {
+  if (!saved && !confirm('Excluir este vídeo? Ele não foi salvo e vai ser apagado.')) return;
+  const pb = $('playback'); pb.pause(); if (pb.src) { URL.revokeObjectURL(pb.src); pb.removeAttribute('src'); pb.load(); }
+  lastBlob = null; $('done').classList.add('hidden'); curWord = 0; target = offset = 0; markRead();
+  if (!saved) toast('Vídeo excluído.');
+};
 
 /* ---------------- ajustes ---------------- */
 const ranges = {sFont:['font','oFont', v => v + ' px'], sSpeed:['speed','oSpeed', v => v], sSens:['sens','oSens', v => v],
