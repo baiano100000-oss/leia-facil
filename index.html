@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -33,11 +33,11 @@
   </div>
 
   <div class="big-row">
-    <button class="big gray" id="btnRehearse">📖<br>Só ler</button>
+    <button class="big gray" id="btnRehearse">📖<br>Treinar a leitura</button>
     <button class="big main" id="btnCamera">🎥<br>Gravar com câmera</button>
   </div>
-  <p class="hint">O texto aparece só na sua tela. Ele não sai no vídeo.</p>
-  <p class="ver">Versão 5</p>
+  <p class="hint">Só você vê as letras. A gravação mostra apenas a sua imagem.</p>
+  <p class="ver">Versão 6</p>
 </section>
 
 <!-- ============ TELA DO PROMPTER ============ -->
@@ -59,11 +59,11 @@
       <button class="pill" id="btnMode">🎤 Voz</button>
       <button class="pill" id="btnSmaller">A−</button>
       <button class="pill" id="btnBigger">A+</button>
-      <button class="pill" id="btnRestart">⤒ Início</button>
+      <button class="pill" id="btnRestart">⤒ Recomeçar</button>
     </div>
     <div class="row">
       <button class="ctl" id="btnBack">⬅<span>Voltar</span></button>
-      <button class="ctl" id="btnSettings">⚙<span>Ajustes</span></button>
+      <button class="ctl" id="btnSettings">⚙<span>Opções</span></button>
       <button id="btnRec" aria-label="Gravar"><i></i></button>
       <button class="ctl" id="btnPlay">▶<span>Rolar</span></button>
       <button class="ctl" id="btnFlip">⟲<span>Câmera</span></button>
@@ -72,7 +72,7 @@
 
   <!-- Ajustes -->
   <div id="settings" class="sheet hidden">
-    <div class="sheet-head"><b>Ajustes</b><button class="pill" id="btnCloseSettings">Fechar ✕</button></div>
+    <div class="sheet-head"><b>Opções</b><button class="pill" id="btnCloseSettings">Fechar ✕</button></div>
     <div class="sheet-body">
       <label>Como o texto anda
         <select id="sMode">
@@ -130,13 +130,13 @@
 
   <!-- Ajuda de permissão -->
   <div id="perm" class="sheet hidden">
-    <div class="sheet-head"><b>Libere a câmera e o microfone</b></div>
+    <div class="sheet-head"><b>Acesso à câmera bloqueado</b></div>
     <div class="sheet-body">
       <p id="permMsg">O celular bloqueou a câmera ou o microfone.</p>
       <ol id="permSteps"></ol>
       <p class="small-note">Se o app já estiver instalado na tela inicial: segure o dedo no ícone do Leia Fácil → <b>Informações do app</b> → <b>Permissões</b> → permita Câmera e Microfone.</p>
-      <button class="big main wide" id="btnRetry">Tentar de novo</button>
-      <button class="big gray wide" id="btnNoCam">Ler sem câmera</button>
+      <button class="big main wide" id="btnRetry">Já liberei, abrir a câmera</button>
+      <button class="big gray wide" id="btnNoCam">Continuar só com o texto</button>
     </div>
   </div>
 
@@ -153,6 +153,6 @@
   </div>
 </section>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

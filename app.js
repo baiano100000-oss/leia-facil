@@ -33,7 +33,7 @@ function renderChips(){
     box.appendChild(b);
   });
   const n = document.createElement('button');
-  n.className = 'chip new'; n.textContent = '+ Novo';
+  n.className = 'chip new'; n.textContent = '＋ Criar roteiro';
   n.onclick = () => {
     const s = {id:Date.now(), title:'Roteiro ' + (scripts.length + 1), text:''};
     scripts.push(s); curId = s.id; saveScripts(); renderHome(); $('script').focus();
@@ -47,7 +47,7 @@ function renderHome(){
 function updateCount(){
   const n = (cur().text.match(/\S+/g) || []).length;
   const sec = Math.round(n / 2.5);
-  $('count').textContent = `${n} palavras · ~${sec < 60 ? sec + ' s' : Math.floor(sec/60) + ' min ' + (sec%60) + ' s'} falando`;
+  $('count').textContent = `${n} palavras — leitura de cerca de ${sec < 60 ? sec + ' segundos' : Math.floor(sec/60) + ' min ' + (sec%60) + ' s'}`;
 }
 let saveT;
 $('script').addEventListener('input', () => {
@@ -242,12 +242,12 @@ function showPerm(msg, stepsHtml){
   hideSheets(); $('perm').classList.remove('hidden');
 }
 const STEPS_SITE = `<li>Toque no <b>cadeado</b> (ou nos dois risquinhos) ao lado do endereço, lá em cima. No app instalado: toque nos <b>3 pontinhos</b> → <b>Configurações do site</b> (ou ⓘ).</li>
-  <li>Toque em <b>Permissões</b>.</li><li>Deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b>.</li><li>Volte aqui e toque em <b>Tentar de novo</b>.</li>`;
+  <li>Toque em <b>Permissões</b>.</li><li>Deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b>.</li><li>Volte aqui e toque em <b>Já liberei, abrir a câmera</b>.</li>`;
 const STEPS_ANDROID = `<li>Saia do app e abra as <b>Configurações</b> do celular (a engrenagem).</li>
   <li>Toque em <b>Aplicativos</b> → <b>Chrome</b> → <b>Permissões</b>.</li>
   <li>Toque em <b>Câmera</b> → <b>Permitir apenas durante o uso</b>. Faça o mesmo em <b>Microfone</b>.</li>
   <li>Abra o Chrome → <b>3 pontinhos</b> → <b>Configurações</b> → <b>Configurações do site</b> → <b>Câmera</b>: deixe <b>ligado</b>. Faça o mesmo em <b>Microfone</b>.</li>
-  <li>Volte aqui e toque em <b>Tentar de novo</b>.</li>`;
+  <li>Volte aqui e toque em <b>Já liberei, abrir a câmera</b>.</li>`;
 const STEPS_CHROME = `<li>Toque nos <b>3 pontinhos</b> lá em cima.</li><li>Toque em <b>Abrir no Chrome</b>.</li>
   <li>Se não tiver essa opção: copie o endereço <b>baiano100000-oss.github.io/leia-facil</b> e cole no <b>Google Chrome</b>.</li>`;
 // descobre QUEM bloqueou: o navegador errado, o site, ou o Android (o Chrome sem permissão)
