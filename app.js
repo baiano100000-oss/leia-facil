@@ -106,6 +106,7 @@ function applyStyle(){
   band.style.height = withCam ? S.band + '%' : 'auto';
   band.style.bottom = withCam ? '' : '170px';
   $('cam').classList.toggle('mirror', S.mirrorCam && S.facing === 'user');
+  fitPreview();
   $('readLine').style.top = readLineY() + 'px';
   $('readLine').style.height = (S.font * 1.2) + 'px';
   $('btnMode').textContent = S.mode === 'voice' ? '🎤 Voz' : '⏩ Automático';
@@ -152,6 +153,7 @@ function frame(t){
     const w = wordAtOffset(); if (w !== curWord) { curWord = w; markRead(); }
   }
   if (meter) checkMeter(dt);
+  if (recording) drawCrop();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -468,10 +470,27 @@ $('btnRec').onclick = async () => {
   startRecording();
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ---------- recorte 9:16 (ou 16:9): o vídeo sai sempre no formato escolhido ---------- */
+const outSize = () => { const big = S.quality === '1080' ? [1080,1920] : [720,1280]; return S.aspect === 'portrait' ? big : [big[1], big[0]]; };
+// a prévia mostra exatamente o pedaço que vai ser gravado
+function fitPreview(){
+  const v = $('cam'), [W,H] = outSize(), sw = innerWidth, sh = innerHeight;
+  let w = sw, h = sw * H / W; if (h > sh) { h = sh; w = sh * W / H; }
+  Object.assign(v.style, {width: w + 'px', height: h + 'px', left: (sw - w)/2 + 'px', top: (sh - h)/2 + 'px'});
+}
+const cropCanvas = document.createElement('canvas'), cropCtx = cropCanvas.getContext('2d');
+function drawCrop(){
+  const v = $('cam'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+  const W = cropCanvas.width, H = cropCanvas.height, r = W / H;
+  let sw = vw, sh = vh; if (vw / vh > r) sw = vh * r; else sh = vw / r;
+  cropCtx.drawImage(v, (vw - sw)/2, (vh - sh)/2, sw, sh, 0, 0, W, H);
+}
 function startRecording(){
   const mime = pickMime();
+  [cropCanvas.width, cropCanvas.height] = outSize(); drawCrop();
+  const recStream = new MediaStream([...cropCanvas.captureStream(30).getVideoTracks(), ...stream.getAudioTracks()]);
   try {
-    mr = new MediaRecorder(stream, Object.assign(mime ? {mimeType: mime} : {},
+    mr = new MediaRecorder(recStream, Object.assign(mime ? {mimeType: mime} : {},
       {videoBitsPerSecond: S.quality === '1080' ? 10e6 : 5e6, audioBitsPerSecond: 128000}));
   } catch(e) { toast('Este celular não consegue gravar aqui (' + e.name + ').'); return; }
   chunks = [];

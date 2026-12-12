@@ -1,6 +1,6 @@
 // Guarda o app no celular para abrir mesmo sem internet.
-const CACHE = 'leiafacil-v3';
-const FILES = ['./', 'index.html', 'style.css?v=3', 'app.js?v=3', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'leiafacil-v4';
+const FILES = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
