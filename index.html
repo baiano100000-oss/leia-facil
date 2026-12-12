@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     <button class="big main" id="btnCamera">🎥<br>Gravar com câmera</button>
   </div>
   <p class="hint">O texto aparece só na sua tela. Ele não sai no vídeo.</p>
-  <p class="ver">Versão 1</p>
+  <p class="ver">Versão 2</p>
 </section>
 
 <!-- ============ TELA DO PROMPTER ============ -->
@@ -132,12 +132,7 @@
     <div class="sheet-head"><b>Libere a câmera e o microfone</b></div>
     <div class="sheet-body">
       <p id="permMsg">O celular bloqueou a câmera ou o microfone.</p>
-      <ol>
-        <li>Toque no <b>cadeado</b> (ou nos dois risquinhos) ao lado do endereço, lá em cima.</li>
-        <li>Toque em <b>Permissões</b>.</li>
-        <li>Deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b>.</li>
-        <li>Volte aqui e toque em <b>Tentar de novo</b>.</li>
-      </ol>
+      <ol id="permSteps"></ol>
       <p class="small-note">Se o app já estiver instalado na tela inicial: segure o dedo no ícone do Leia Fácil → <b>Informações do app</b> → <b>Permissões</b> → permita Câmera e Microfone.</p>
       <button class="big main wide" id="btnRetry">Tentar de novo</button>
       <button class="big gray wide" id="btnNoCam">Ler sem câmera</button>
@@ -157,6 +152,6 @@
   </div>
 </section>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

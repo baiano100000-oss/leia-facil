@@ -214,7 +214,7 @@ async function startCamera(){
     });
   } catch(e) {
     console.warn(e);
-    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') showPerm('O celular bloqueou a câmera ou o microfone.');
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') diagnose(e);
     else if (e.name === 'NotReadableError') showPerm('A câmera está sendo usada por outro aplicativo. Feche os outros apps de câmera e tente de novo.');
     else if (e.name === 'NotFoundError') showPerm('Não encontrei câmera ou microfone neste aparelho.');
     else showPerm('Não consegui abrir a câmera (' + e.name + ').');
@@ -230,7 +230,35 @@ function stopCamera(){
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; $('cam').srcObject = null;
 }
-function showPerm(msg){ $('permMsg').textContent = msg; hideSheets(); $('perm').classList.remove('hidden'); }
+function showPerm(msg, stepsHtml){
+  $('permMsg').textContent = msg;
+  $('permSteps').innerHTML = stepsHtml || STEPS_SITE;
+  hideSheets(); $('perm').classList.remove('hidden');
+}
+const STEPS_SITE = `<li>Toque no <b>cadeado</b> (ou nos dois risquinhos) ao lado do endereço, lá em cima. No app instalado: toque nos <b>3 pontinhos</b> → <b>Configurações do site</b> (ou ⓘ).</li>
+  <li>Toque em <b>Permissões</b>.</li><li>Deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b>.</li><li>Volte aqui e toque em <b>Tentar de novo</b>.</li>`;
+const STEPS_ANDROID = `<li>Saia do app e abra as <b>Configurações</b> do celular (a engrenagem).</li>
+  <li>Toque em <b>Aplicativos</b> → <b>Chrome</b> → <b>Permissões</b>.</li>
+  <li>Toque em <b>Câmera</b> → <b>Permitir apenas durante o uso</b>. Faça o mesmo em <b>Microfone</b>.</li>
+  <li>Abra o Chrome → <b>3 pontinhos</b> → <b>Configurações</b> → <b>Configurações do site</b> → <b>Câmera</b>: deixe <b>ligado</b>. Faça o mesmo em <b>Microfone</b>.</li>
+  <li>Volte aqui e toque em <b>Tentar de novo</b>.</li>`;
+const STEPS_CHROME = `<li>Toque nos <b>3 pontinhos</b> lá em cima.</li><li>Toque em <b>Abrir no Chrome</b>.</li>
+  <li>Se não tiver essa opção: copie o endereço <b>baiano100000-oss.github.io/leia-facil</b> e cole no <b>Google Chrome</b>.</li>`;
+// descobre QUEM bloqueou: o navegador errado, o site, ou o Android (o Chrome sem permissão)
+async function diagnose(err){
+  const ua = navigator.userAgent;
+  const tech = `(${err.name}: ${err.message || ''})`;
+  if (/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua) || /SamsungBrowser/i.test(ua)) {
+    return showPerm('Você abriu o app fora do Google Chrome (ex.: dentro do WhatsApp ou no navegador da Samsung). Ele precisa do Chrome. ' + tech, STEPS_CHROME);
+  }
+  let cam = '?', mic = '?';
+  try { cam = (await navigator.permissions.query({name:'camera'})).state; } catch(e){}
+  try { mic = (await navigator.permissions.query({name:'microphone'})).state; } catch(e){}
+  const quais = [cam === 'denied' && 'a câmera', mic === 'denied' && 'o microfone'].filter(Boolean).join(' e ');
+  if (quais) return showPerm(`Este site está com ${quais} ${quais.includes(" e ") ? "bloqueados" : "bloqueado(a)"} no Chrome. ${tech}`, STEPS_SITE);
+  // o site não está bloqueado, mas mesmo assim foi negado: quem bloqueia é o Android
+  showPerm(`O Chrome não tem permissão do celular para usar a câmera ou o microfone (o outro app travou pelo mesmo motivo). Libere assim: ${tech}`, STEPS_ANDROID);
+}
 $('btnRetry').onclick = async () => { $('perm').classList.add('hidden'); if (!await startCamera()) {} };
 $('btnNoCam').onclick = () => {
   $('perm').classList.add('hidden'); withCam = false;
