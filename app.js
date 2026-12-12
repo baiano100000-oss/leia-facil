@@ -209,7 +209,7 @@ async function startCamera(){
   const [w,h] = S.aspect === 'portrait' ? [hd[1], hd[0]] : hd;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: {facingMode: S.facing, width:{ideal:w}, height:{ideal:h}, aspectRatio:{ideal:w/h}, frameRate:{ideal:30}},
+      video: {facingMode: S.facing, width:{ideal:w}, height:{ideal:h}, frameRate:{ideal:30}, resizeMode:'none'},
       audio: {echoCancellation:true, noiseSuppression:true, autoGainControl:true}
     });
   } catch(e) {
@@ -220,8 +220,12 @@ async function startCamera(){
     else showPerm('Não consegui abrir a câmera (' + e.name + ').');
     return false;
   }
+  // tira o zoom: usa o menor zoom que a câmera aceitar
+  const vt = stream.getVideoTracks()[0];
+  try { const c = vt.getCapabilities?.() || {}; if (c.zoom) await vt.applyConstraints({advanced:[{zoom: c.zoom.min}]}); } catch(e){}
   $('cam').srcObject = stream;
   try { await $('cam').play(); } catch(e){}
+  setTimeout(() => { const v = $('cam'); $('camInfo').textContent = `Câmera: ${v.videoWidth} x ${v.videoHeight}`; }, 800);
   startMeter(stream);
   return true;
 }
@@ -304,13 +308,17 @@ function checkMeter(dt){
     deadTime = db < -100 ? deadTime + dt : 0;
     if (deadTime > 1.2) { deadTime = 0; voiceConflict(); }
   }
+  if (scrolling && S.mode === 'voice' && voiceKindNow === 'words' && rec) {
+    if (speaking) noWordsTime += dt;
+    if (noWordsTime > 3) { noWordsTime = 0; voiceConflict(); }
+  }
   if (scrolling && S.mode === 'voice' && voiceKindNow === 'sound')
     setVoiceBadge(speaking ? '🎤 Falando — texto andando' : '🎤 Ouvindo… (pausado)');
 }
 
 /* ---------------- reconhecimento de palavras ---------------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, recWanted = false, voiceKindNow = 'sound', recErrors = 0;
+let rec = null, recWanted = false, voiceKindNow = 'sound', recErrors = 0, noWordsTime = 0;
 
 function chooseVoiceKind(){
   if (S.voiceKind === 'sound') return 'sound';
@@ -322,11 +330,11 @@ function chooseVoiceKind(){
 }
 function startWords(){
   if (!SR) return false;
-  recWanted = true; recErrors = 0;
+  recWanted = true; recErrors = 0; noWordsTime = 0;
   if (rec) return true;
   rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = ev => {
-    recErrors = 0;
+    recErrors = 0; noWordsTime = 0;
     const r = ev.results[ev.results.length - 1];
     const said = r[0].transcript.split(/\s+/).map(normalize).filter(Boolean);
     if (said.length) { followWords(said.slice(-6)); setVoiceBadge('🎤 ' + r[0].transcript.split(/\s+/).slice(-4).join(' ')); }
@@ -342,7 +350,9 @@ function startWords(){
     }
   };
   rec.onend = () => {
-    if (recWanted && recErrors < 5) { recErrors++; setTimeout(() => { if (recWanted && rec) try { rec.start(); } catch(e){} }, 150); }
+    if (!recWanted) return;
+    if (recErrors < 5) { recErrors++; setTimeout(() => { if (recWanted && rec) try { rec.start(); } catch(e){} }, 150); }
+    else voiceConflict();
   };
   try { rec.start(); } catch(e) {}
   setVoiceBadge('🎤 Ouvindo palavras…');
@@ -354,18 +364,18 @@ function stopWords(){
 }
 function voiceConflict(err){
   stopWords();
-  if (recording) save('lf_conflict', true);
+  if (stream) save('lf_conflict', true);
   switchToSound(recording
     ? 'Seu celular não deixa ouvir palavras e gravar ao mesmo tempo. Mudei para o modo som (o texto anda quando você fala). Se o começo ficou sem áudio, grave de novo.'
-    : 'Mudei para o modo som: o texto anda quando você fala.');
+    : 'Seu celular não entende as palavras com a câmera ligada. Mudei para o modo som: o texto anda enquanto você fala e para quando você se cala.', 6000);
 }
-function switchToSound(msg){
+function switchToSound(msg, ms){
   stopWords(); voiceKindNow = 'sound';
   if (!meter) {
     // sem câmera: pede só o microfone para medir o volume
     navigator.mediaDevices?.getUserMedia({audio:true}).then(st => { micOnly = st; startMeter(st); }).catch(() => toast('Permita o microfone para o texto andar com a voz.'));
   }
-  if (msg) toast(msg, 5000);
+  if (msg) toast(msg, ms || 5000);
 }
 let micOnly = null;
 
