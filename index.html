@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Leia Fácil</title>
+<meta name="theme-color" content="#0f1720">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- ============ TELA INICIAL ============ -->
+<section id="home" class="screen active">
+  <header class="top">
+    <div class="brand"><span class="logo">▲</span> Leia Fácil</div>
+    <div class="sub">Teleprompter que anda com a sua voz</div>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <input id="title" class="title-in" placeholder="Nome do roteiro" maxlength="60">
+  <textarea id="script" placeholder="Cole ou escreva o seu roteiro aqui..."></textarea>
+
+  <div class="meta">
+    <span id="count">0 palavras · 0 s</span>
+    <span class="links">
+      <button class="link" id="btnPaste">Colar</button>
+      <button class="link danger" id="btnDelete">Apagar roteiro</button>
+    </span>
+  </div>
+
+  <div class="big-row">
+    <button class="big gray" id="btnRehearse">📖<br>Só ler</button>
+    <button class="big main" id="btnCamera">🎥<br>Gravar com câmera</button>
+  </div>
+  <p class="hint">O texto aparece só na sua tela. Ele não sai no vídeo.</p>
+  <p class="ver">Versão 1</p>
+</section>
+
+<!-- ============ TELA DO PROMPTER ============ -->
+<section id="prompter" class="screen">
+  <video id="cam" autoplay playsinline muted></video>
+
+  <div id="band">
+    <div id="textWrap"><div id="text"></div></div>
+    <div id="readLine"></div>
+  </div>
+
+  <div id="countdown" class="hidden">3</div>
+  <div id="recBadge" class="hidden">● GRAVANDO <span id="recTime">0:00</span></div>
+  <div id="voiceBadge" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="controls">
+    <div class="row small">
+      <button class="pill" id="btnMode">🎤 Voz</button>
+      <button class="pill" id="btnSmaller">A−</button>
+      <button class="pill" id="btnBigger">A+</button>
+      <button class="pill" id="btnRestart">⤒ Início</button>
+    </div>
+    <div class="row">
+      <button class="ctl" id="btnBack">⬅<span>Voltar</span></button>
+      <button class="ctl" id="btnSettings">⚙<span>Ajustes</span></button>
+      <button id="btnRec" aria-label="Gravar"><i></i></button>
+      <button class="ctl" id="btnPlay">▶<span>Rolar</span></button>
+      <button class="ctl" id="btnFlip">⟲<span>Câmera</span></button>
+    </div>
+  </div>
+
+  <!-- Ajustes -->
+  <div id="settings" class="sheet hidden">
+    <div class="sheet-head"><b>Ajustes</b><button class="pill" id="btnCloseSettings">Fechar ✕</button></div>
+    <div class="sheet-body">
+      <label>Como o texto anda
+        <select id="sMode">
+          <option value="voice">Com a minha voz</option>
+          <option value="auto">Sozinho (velocidade)</option>
+        </select>
+      </label>
+      <label>Jeito de ouvir a voz
+        <select id="sVoiceKind">
+          <option value="smart">Automático (recomendado)</option>
+          <option value="words">Seguir as palavras</option>
+          <option value="sound">Andar enquanto falo (som)</option>
+        </select>
+      </label>
+      <label>Tamanho da letra <output id="oFont"></output><input type="range" id="sFont" min="20" max="80" step="2"></label>
+      <label>Velocidade <output id="oSpeed"></output><input type="range" id="sSpeed" min="1" max="10" step="1"></label>
+      <label>Sensibilidade do microfone <output id="oSens"></output><input type="range" id="sSens" min="1" max="10" step="1"></label>
+      <label>Margem dos lados <output id="oMargin"></output><input type="range" id="sMargin" min="0" max="30" step="2"></label>
+      <label>Altura da faixa de texto <output id="oBand"></output><input type="range" id="sBand" min="25" max="100" step="5"></label>
+      <label>Fundo do texto (escurecer) <output id="oBg"></output><input type="range" id="sBg" min="0" max="100" step="5"></label>
+      <label>Posição do texto
+        <select id="sPos"><option value="top">No alto (perto da câmera)</option><option value="middle">No meio</option></select>
+      </label>
+      <label>Cor da letra
+        <div class="swatches" id="sColor">
+          <button data-c="#ffffff" style="background:#fff"></button>
+          <button data-c="#ffe14d" style="background:#ffe14d"></button>
+          <button data-c="#7cf0ff" style="background:#7cf0ff"></button>
+          <button data-c="#9dff8a" style="background:#9dff8a"></button>
+          <button data-c="#000000" style="background:#000"></button>
+        </div>
+      </label>
+      <label>Cor do fundo
+        <div class="swatches" id="sBgColor">
+          <button data-c="#000000" style="background:#000"></button>
+          <button data-c="#0d2340" style="background:#0d2340"></button>
+          <button data-c="#ffffff" style="background:#fff"></button>
+          <button data-c="#3a2a00" style="background:#3a2a00"></button>
+        </div>
+      </label>
+      <label>Contagem antes de gravar
+        <select id="sCount"><option value="0">Sem contagem</option><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="sMirror"> Espelhar o texto (para vidro de teleprompter)</label>
+      <label class="check"><input type="checkbox" id="sMirrorCam" checked> Ver a câmera como espelho (o vídeo salvo fica normal)</label>
+      <label>Qualidade do vídeo
+        <select id="sQuality"><option value="720">HD 720p (leve)</option><option value="1080">Full HD 1080p</option></select>
+      </label>
+      <label>Formato
+        <select id="sAspect"><option value="portrait">Em pé 9:16 (Reels, Shorts, TikTok)</option><option value="landscape">Deitado 16:9 (YouTube)</option></select>
+      </label>
+    </div>
+  </div>
+
+  <!-- Ajuda de permissão -->
+  <div id="perm" class="sheet hidden">
+    <div class="sheet-head"><b>Libere a câmera e o microfone</b></div>
+    <div class="sheet-body">
+      <p id="permMsg">O celular bloqueou a câmera ou o microfone.</p>
+      <ol>
+        <li>Toque no <b>cadeado</b> (ou nos dois risquinhos) ao lado do endereço, lá em cima.</li>
+        <li>Toque em <b>Permissões</b>.</li>
+        <li>Deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b>.</li>
+        <li>Volte aqui e toque em <b>Tentar de novo</b>.</li>
+      </ol>
+      <p class="small-note">Se o app já estiver instalado na tela inicial: segure o dedo no ícone do Leia Fácil → <b>Informações do app</b> → <b>Permissões</b> → permita Câmera e Microfone.</p>
+      <button class="big main wide" id="btnRetry">Tentar de novo</button>
+      <button class="big gray wide" id="btnNoCam">Ler sem câmera</button>
+    </div>
+  </div>
+
+  <!-- Vídeo gravado -->
+  <div id="done" class="sheet hidden">
+    <div class="sheet-head"><b>Vídeo gravado ✔</b></div>
+    <div class="sheet-body">
+      <video id="playback" controls playsinline></video>
+      <p class="small-note" id="doneInfo"></p>
+      <button class="big main wide" id="btnSave">💾 Salvar no celular</button>
+      <button class="big gray wide" id="btnShare">📤 Compartilhar / Galeria</button>
+      <button class="big gray wide" id="btnAgain">🔁 Gravar de novo</button>
+    </div>
+  </div>
+</section>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
